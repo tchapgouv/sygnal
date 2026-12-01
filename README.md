@@ -42,6 +42,19 @@ Tchap builds are published to `ghcr.io/tchapgouv/sygnal` by
 repository's `GITHUB_TOKEN` with `packages: write`; Docker Hub credentials are
 not needed. It also publishes image signatures and SBOM attestations to GHCR.
 
+SBOMs inventory the components in the source and container images. Generation,
+image signatures and SBOM attestations run without Dependency-Track or Tailscale.
+
+Uploading these inventories to Dependency-Track is disabled by default in both
+workflows. To enable it later, set the repository Actions variable
+`DEPENDENCY_TRACK_ENABLED` to `true` and configure:
+
+- Secrets `TS_OAUTH_CLIENT_ID` and `TS_AUDIENCE` for Tailscale workload identity federation.
+- Secret `DEPENDENCY_TRACK_API_KEY` and variable `DEPENDENCY_TRACK_HOST` for Dependency-Track.
+
+With the variable unset or set to `false`, the Dependency-Track jobs are skipped
+and the SBOMs remain available as workflow artifacts and, for images, GHCR attestations.
+
 For a Tchap release, update `poetry.lock`, run the tests and Docker checks, then
 push a new tag such as `v0.17.0-tchap.1` on the commit containing these changes.
 Each rebuild must use a new Tchap revision rather than overwrite a deployed tag.
