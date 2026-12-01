@@ -15,7 +15,7 @@ from twisted.internet import interfaces  # noqa: F401
 from twisted.internet.protocol import Factory
 from twisted.protocols.tls import TLSMemoryBIOFactory
 from twisted.web.client import readBody
-from twisted.web.http import HTTPChannel
+from twisted.web.http import HTTPChannel, Request
 
 from sygnal.helper.proxy.proxyagent_twisted import ProxyAgent
 
@@ -28,7 +28,13 @@ from tests.twisted_test_helpers import (
 
 logger = logging.getLogger(__name__)
 
-HTTPFactory = Factory.forProtocol(HTTPChannel)
+
+class _TestHTTPFactory(Factory):
+    protocol = HTTPChannel
+
+    def log(self, request: Request) -> None:
+        """Implements Factory.log, which is expected by Request.finish."""
+        logger.info("Completed request %s", request)
 
 
 class SygnalTwistedProxyTests(TestCase):
@@ -221,14 +227,4 @@ def _get_test_protocol_factory():
     Returns:
         interfaces.IProtocolFactory
     """
-    server_factory = Factory.forProtocol(HTTPChannel)
-
-    # Request.finish expects the factory to have a 'log' method.
-    server_factory.log = _log_request
-
-    return server_factory
-
-
-def _log_request(request):
-    """Implements Factory.log, which is expected by Request.finish"""
-    logger.info("Completed request %s", request)
+    return _TestHTTPFactory()

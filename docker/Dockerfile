@@ -1,4 +1,4 @@
-# Dockerfile to build the matrixdotorg/sygnal docker images.
+# Dockerfile to build the ghcr.io/tchapgouv/sygnal docker images.
 #
 # To build the image, run `docker build` command from the root of the
 # sygnal repository:
@@ -52,6 +52,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 ###
 FROM ghcr.io/astral-sh/uv:python${PYTHON_VERSION}-${DEBIAN_VERSION} AS builder
 
+ENV CARGO_HOME=/root/.cargo
+
 # This silences a warning as uv isn't able to do hardlinks between its cache
 # (mounted as --mount=type=cache) and the target directory.
 ENV UV_LINK_MODE=copy
@@ -92,6 +94,11 @@ RUN \
 
 FROM docker.io/library/python:${PYTHON_VERSION}-slim-${DEBIAN_VERSION}
 
+# Include Debian security updates available since the base image was published.
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=builder /install /usr/local
 
 EXPOSE 5000/tcp
@@ -99,4 +106,4 @@ EXPOSE 5000/tcp
 ENTRYPOINT ["python", "-m", "sygnal.sygnal"]
 
 HEALTHCHECK --start-period=25s --interval=15s --timeout=5s \
-  CMD curl --fail --silent --show-error http://localhost:5000/health || exit 1
+  CMD python -c "import os, urllib.request, yaml; config = yaml.safe_load(open(os.environ.get('SYGNAL_CONF', 'sygnal.yaml'))); port = config.get('http', {}).get('port', 5000); urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=4).close()"

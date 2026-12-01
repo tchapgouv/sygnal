@@ -1,0 +1,2 @@
+Use the development dependency group in Tox and adapt proxy code and test helpers to the updated Twisted type annotations.
+Stream proxy test container logs and limit the notification request to two minutes so diagnostic steps can run if it hangs.

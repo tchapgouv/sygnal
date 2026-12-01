@@ -37,7 +37,23 @@ https://spec.matrix.org/latest/client-server-api/#post_matrixclientv3pushersset)
 
 See the sample configuration for examples.
 
-You can find a docker image for sygnal [on DockerHub](https://hub.docker.com/r/matrixdotorg/sygnal).
+Tchap builds are published to `ghcr.io/tchapgouv/sygnal` by
+[the Docker workflow](.github/workflows/docker.yml). The workflow uses the
+repository's `GITHUB_TOKEN` with `packages: write`; Docker Hub credentials are
+not needed. It also publishes image signatures and SBOM attestations to GHCR.
+
+For a Tchap release, update `poetry.lock`, run the tests and Docker checks, then
+push a new tag such as `v0.17.0-tchap.1` on the commit containing these changes.
+Each rebuild must use a new Tchap revision rather than overwrite a deployed tag.
+The build pulls fresh base images and applies available Debian package updates.
+Scan the resulting image before updating the deployment in `tchap-infra`.
+
+To check the locked runtime dependencies locally with Python 3.12:
+
+```sh
+poetry install --only main
+poetry run python -m twisted.trial tests
+```
 
 
 App Types
@@ -172,8 +188,8 @@ cp /path/to/keyfile.p8 /path/to/volumes/sygnal/_data
 We're going to mount the volume as `/sygnal` so make sure your configuration references any key files in this directory. Now you can pull the image and run the container:
 
 ```
-podman image pull docker.io/matrixdotorg/sygnal
-podman run -d --name sygnal -p 5000:5000 -v sygnal:/sygnal -e SYGNAL_CONF=/sygnal/sygnal.yaml sygnal:latest
+    podman image pull ghcr.io/tchapgouv/sygnal:v0.17.0-tchap.1
+    podman run -d --name sygnal -p 5000:5000 -v sygnal:/sygnal -e SYGNAL_CONF=/sygnal/sygnal.yaml ghcr.io/tchapgouv/sygnal:v0.17.0-tchap.1
 ```
 
 

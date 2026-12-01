@@ -1,0 +1,1 @@
+Fix FCM requests hanging after the Twisted update by reusing the installed asyncio reactor at startup.
