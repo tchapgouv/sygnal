@@ -12,11 +12,11 @@
 
 import logging
 import re
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple, cast
 
 from twisted.internet import defer
 from twisted.internet.endpoints import HostnameEndpoint, wrapClientTLS
-from twisted.internet.interfaces import IReactorCore, IStreamClientEndpoint
+from twisted.internet.interfaces import IReactorTime, IStreamClientEndpoint
 from twisted.python.failure import Failure
 from twisted.web.client import (
     URI,
@@ -60,7 +60,7 @@ class ProxyAgent(_AgentBase):
 
     def __init__(
         self,
-        reactor: IReactorCore,
+        reactor: IReactorTime,
         contextFactory: IPolicyForHTTPS = BrowserLikePolicyForHTTPS(),
         connectTimeout: Optional[float] = None,
         bindAddress: Optional[bytes] = None,
@@ -166,6 +166,15 @@ class ProxyAgent(_AgentBase):
                 )
             )
 
+        # Twisted annotates the key as a direct connection's (scheme, host, port),
+        # but the pool uses it as an opaque dictionary key. Keep the proxy
+        # endpoint in the key so separate proxy connections stay isolated.
         return self._requestWithEndpoint(
-            pool_key, endpoint, method, parsed_uri, headers, bodyProducer, request_path
+            cast(Tuple[bytes, bytes, int], pool_key),
+            endpoint,
+            method,
+            parsed_uri,
+            headers,
+            bodyProducer,
+            request_path,
         )

@@ -1,0 +1,1 @@
+Publish Tchap builds to GHCR with refreshed locked dependencies and Debian packages, test the locked runtime dependencies, and use a Python health check that follows the configured HTTP port.
