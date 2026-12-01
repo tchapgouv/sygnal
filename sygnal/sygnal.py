@@ -342,22 +342,15 @@ def merge_left_with_defaults(
 
 
 def main() -> None:
-    # TODO we don't want to have to install the reactor, when we can get away with
-    #   it
+    # Twisted's TLS and cooperative tasks use the installed reactor. Reuse it
+    # so they run on the same asyncio event loop as Sygnal's connections.
     asyncioreactor.install()
-
-    # we remove the global reactor to make it evident when it has accidentally
-    # been used:
-    # ! twisted.internet.reactor = None
-    # TODO can't do this ^ yet, since twisted.internet.task.{coiterate,cooperate}
-    #   (indirectly) depend on the globally-installed reactor and there's no way
-    #   to pass in a custom one.
-    #   and twisted.web.client uses twisted.internet.task.cooperate
+    from twisted.internet import reactor
 
     config = parse_config()
     config = merge_left_with_defaults(CONFIG_DEFAULTS, config)
     check_config(config)
-    custom_reactor = cast(SygnalReactor, asyncioreactor.AsyncioSelectorReactor())
+    custom_reactor = cast(SygnalReactor, reactor)
     sygnal = Sygnal(config, custom_reactor)
     sygnal.run()
 
