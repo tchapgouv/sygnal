@@ -52,6 +52,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 ###
 FROM ghcr.io/astral-sh/uv:python${PYTHON_VERSION}-${DEBIAN_VERSION} AS builder
 
+ENV CARGO_HOME=/root/.cargo
+
 # This silences a warning as uv isn't able to do hardlinks between its cache
 # (mounted as --mount=type=cache) and the target directory.
 ENV UV_LINK_MODE=copy
