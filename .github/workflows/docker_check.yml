@@ -133,7 +133,14 @@ jobs:
           compose-file: scripts-dev/proxy-test/docker-compose.yml
 
       - name: Invoke test script
+        timeout-minutes: 3
         run: |
+          docker logs --follow --timestamps sygnal &
+          sygnal_logs_pid=$!
+          docker logs --follow --timestamps mitmdump &
+          proxy_logs_pid=$!
+          trap 'kill "$sygnal_logs_pid" "$proxy_logs_pid" 2>/dev/null || true' EXIT
+
           echo "Waiting for container to be healthy"
           for _ in {0..10}; do
             sleep 1
@@ -148,7 +155,8 @@ jobs:
               break
             fi
           done
-          docker exec sygnal sh /curl.sh notification-gcm.json
+          # Leave time for the diagnostic steps even if the request hangs.
+          timeout --kill-after=5s 120s docker exec sygnal sh /curl.sh notification-gcm.json
 
       - name: Print sygnal logs
         if: always()
