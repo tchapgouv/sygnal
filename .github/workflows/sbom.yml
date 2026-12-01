@@ -1,4 +1,4 @@
-# GitHub actions workflow which generates a source SBOM and uploads it to Dependency-Track.
+# GitHub actions workflow which generates a source SBOM and optionally uploads it to Dependency-Track.
 # It also owns the per-release Dependency-Track "collection" project. Only the source project
 # is attached to it today -- docker.yml uploads its image projects without a parent link, so
 # they are tagged alike but not yet aggregated.
@@ -61,6 +61,7 @@ jobs:
 
   # The parent collection project has to exist before any child project is uploaded.
   dt-create-parent-project:
+    if: ${{ vars.DEPENDENCY_TRACK_ENABLED == 'true' }}
     name: Ensure the collection parent project exists
     runs-on: ubuntu-latest
     permissions:
@@ -92,6 +93,7 @@ jobs:
           PROJECT_TAGS: ${{ env.PROJECT_TAGS }}
 
   dt-upload-sbom:
+    if: ${{ vars.DEPENDENCY_TRACK_ENABLED == 'true' }}
     name: Upload source SBOM to Dependency-Track
     runs-on: ubuntu-latest
     needs: [sbom, dt-create-parent-project]

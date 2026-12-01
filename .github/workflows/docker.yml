@@ -203,8 +203,9 @@ jobs:
         run: |
             cosign sign --yes --recursive "${IMAGE}@${DIGEST}"
 
-  # Publish SBOMs to Dependency-Track.
+  # Enable Dependency-Track uploads explicitly through a repository Actions variable.
   dt-upload-sbom:
+    if: ${{ vars.DEPENDENCY_TRACK_ENABLED == 'true' }}
     name: Upload ${{ matrix.platform.name }} SBOM to Dependency-Track
     needs: [build, sbom]
     runs-on: ubuntu-latest
